@@ -2,9 +2,10 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-NAME="WiFi Profili"
+NAME="WiFi Profiles"
+EXECUTABLE="WiFiProfiles"
 APP="build/$NAME.app"
-BINARY="$APP/Contents/MacOS/WiFiProfili"
+BINARY="$APP/Contents/MacOS/$EXECUTABLE"
 VERSION="${VERSION:-$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)}"
 
 rm -rf build dist
@@ -14,23 +15,23 @@ cp -R Resources/*.lproj "$APP/Contents/Resources/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP/Contents/Info.plist"
 
 for ARCH in arm64 x86_64; do
-    swiftc -O -parse-as-library -target "$ARCH-apple-macos14" Sources/*.swift -o "build/WiFiProfili-$ARCH"
+    swiftc -O -parse-as-library -target "$ARCH-apple-macos14" Sources/*.swift -o "build/$EXECUTABLE-$ARCH"
 done
-lipo -create build/WiFiProfili-arm64 build/WiFiProfili-x86_64 -output "$BINARY"
-rm build/WiFiProfili-arm64 build/WiFiProfili-x86_64
+lipo -create "build/$EXECUTABLE-arm64" "build/$EXECUTABLE-x86_64" -output "$BINARY"
+rm "build/$EXECUTABLE-arm64" "build/$EXECUTABLE-x86_64"
 codesign --force --sign - "$APP"
 
 case "${1:-}" in
 install)
     DEST="$HOME/Applications/$NAME.app"
-    pkill -x WiFiProfili || true
+    pkill -x "$EXECUTABLE" || true
     mkdir -p "$HOME/Applications"
     rm -rf "$DEST"
     cp -R "$APP" "$DEST"
     open "$DEST"
     ;;
 package)
-    DMG="WiFi-Profili-$VERSION.dmg"
+    DMG="${NAME// /-}-$VERSION.dmg"
     mkdir -p dist build/dmg
     cp -R "$APP" build/dmg/
     ln -s /Applications build/dmg/Applications

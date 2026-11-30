@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct WiFiProfiliApp: App {
+struct WiFiProfilesApp: App {
     @StateObject private var state = AppState()
 
     var body: some Scene {
@@ -123,6 +123,7 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Apply automatically", isOn: Binding(get: { state.data.autoApply }, set: state.setAutoApply))
             Toggle("Launch at login", isOn: Binding(get: { state.launchAtLogin }, set: state.setLaunchAtLogin))
+            languagePicker
             HStack {
                 Button("Import…") { state.importProfiles() }
                 Button("Export…") { state.exportProfiles() }
@@ -131,6 +132,16 @@ struct MenuView: View {
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
             .padding(.top, 2)
+        }
+    }
+
+    private var languagePicker: some View {
+        Picker("Language", selection: Binding(get: { AppLanguage.selected }, set: { AppLanguage.select($0) })) {
+            Text("System language").tag(String?.none)
+            Divider()
+            ForEach(AppLanguage.available, id: \.self) { code in
+                Text(verbatim: AppLanguage.name(of: code)).tag(String?.some(code))
+            }
         }
     }
 

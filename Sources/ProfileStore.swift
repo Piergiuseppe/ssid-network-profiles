@@ -1,11 +1,15 @@
 import Foundation
 
 struct ProfileStore {
-    private let fileURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/WiFiProfili/profiles.json")
+    private static let supportDirectory = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support")
+
+    private let fileURL = supportDirectory.appendingPathComponent("WiFiProfiles/profiles.json")
+    // Releases up to 1.1.0 keep their profiles here, and an update must still find them.
+    private let legacyFileURL = supportDirectory.appendingPathComponent("WiFiProfili/profiles.json")
 
     func load() -> StoreData {
-        (try? read(from: fileURL)) ?? StoreData()
+        (try? read(from: fileURL)) ?? (try? read(from: legacyFileURL)) ?? StoreData()
     }
 
     func save(_ data: StoreData) {

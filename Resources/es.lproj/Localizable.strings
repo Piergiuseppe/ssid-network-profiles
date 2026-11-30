@@ -24,3 +24,5 @@
 "Save" = "Guardar";
 "The file is not a valid profile export." = "El archivo no es una exportación de perfiles válida.";
 "networksetup failed" = "networksetup ha fallado";
+"Language" = "Idioma";
+"System language" = "Idioma del sistema";
